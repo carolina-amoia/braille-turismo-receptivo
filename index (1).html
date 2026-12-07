@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador Braille · Turismo Receptivo</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --card: #ffffff;
+      --ink: #1e242b;
+      --muted: #5a6572;
+      --accent: #1d5b79;
+      --accent-soft: #e6f0f5;
+      --border: #dcd7cc;
+      --dot-off: #e8e4da;
+      --dot-on: #1d5b79;
+      --success: #2a7a4b;
+      --error: #b83a3a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 20px 14px 48px;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 580px;
+      margin: 0 auto;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: #eae6dc;
+      padding: 5px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.07);
+    }
+
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.03);
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      color: var(--ink);
+      background: #fcfbf9;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 18px;
+    }
+
+    .preset-btn {
+      border: 1px solid var(--border);
+      background: #faf8f4;
+      color: var(--ink);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #f8f6f1;
+      border-radius: 10px;
+      margin-bottom: 18px;
+    }
+
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .toggle-wrap input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .copy-btn {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .copy-btn:hover {
+      opacity: 0.92;
+    }
+
+    .mirror-note {
+      display: none;
+      font-size: 0.84rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mirror-note.visible {
+      display: block;
+    }
+
+    .unicode-box {
+      background: #f8f6f1;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 1.55rem;
+      letter-spacing: 0.12em;
+      min-height: 54px;
+      word-break: break-word;
+      margin-bottom: 18px;
+    }
+
+    .cells-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .cell-card {
+      background: #faf8f4;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+      min-width: 58px;
+    }
+
+    .cell-card.space {
+      background: transparent;
+      border-style: dashed;
+      opacity: 0.5;
+    }
+
+    .dots-matrix {
+      display: grid;
+      grid-template-columns: repeat(2, 13px);
+      grid-template-rows: repeat(3, 13px);
+      gap: 5px;
+      justify-content: center;
+      margin: 0 auto 6px;
+    }
+
+    .dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: var(--dot-off);
+      border: 1px solid #cfc9bc;
+    }
+
+    .dot.on {
+      background: var(--dot-on);
+      border-color: var(--dot-on);
+      box-shadow: 0 1px 3px rgba(29, 91, 121, 0.35);
+    }
+
+    .cell-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Cajetín interactivo */
+    .practice-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .practice-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .interactive-cell-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #f8f6f1;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+
+    .big-matrix {
+      display: grid;
+      grid-template-columns: repeat(2, 46px);
+      grid-template-rows: repeat(3, 46px);
+      gap: 14px 20px;
+      margin-bottom: 14px;
+    }
+
+    .big-dot {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      border: 2px solid #c6bfb0;
+      background: #fff;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .big-dot.on {
+      background: var(--dot-on);
+      border-color: var(--dot-on);
+      color: #fff;
+      transform: scale(1.05);
+    }
+
+    .clear-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .readout-card {
+      background: #faf8f4;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .readout-char {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--accent);
+      margin: 6px 0;
+      min-height: 54px;
+    }
+
+    .readout-desc {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .quiz-bar {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .quiz-prompt {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .quiz-feedback {
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-top: 8px;
+      min-height: 22px;
+    }
+
+    .quiz-feedback.ok { color: var(--success); }
+    .quiz-feedback.err { color: var(--error); }
+
+    footer {
+      text-align: center;
+      margin-top: 22px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="badge">Accesibilidad · Turismo Receptivo</span>
+      <h1>Simulador Braille en Español</h1>
+      <p class="subtitle">6 puntos, 2 columnas y 64 combinaciones. Probá cómo se escriben palabras de hotelería y turismo o practicá con el cajetín táctil.</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="translator">Traductor + Modo Espejo</button>
+      <button class="tab-btn" data-tab="practice">Cajetín Interactivo (6 puntos)</button>
+    </div>
+
+    <!-- PANEL 1: TRADUCTOR -->
+    <section id="translator" class="panel active">
+      <label for="textInput">Escribí una palabra o frase corta:</label>
+      <input type="text" id="textInput" value="Habitación 204" maxlength="42" placeholder="Ej: Recepción, Salida, Menú..." />
+
+      <div class="presets">
+        <button class="preset-btn" data-val="Habitación 204">Habitación 204</button>
+        <button class="preset-btn" data-val="Recepción">Recepción</button>
+        <button class="preset-btn" data-val="Salida">Salida</button>
+        <button class="preset-btn" data-val="Menú">Menú</button>
+        <button class="preset-btn" data-val="Buenos Aires">Buenos Aires</button>
+        <button class="preset-btn" data-val="¡Bienvenidos!">¡Bienvenidos!</button>
+      </div>
+
+      <div class="toolbar">
+        <label class="toggle-wrap">
+          <input type="checkbox" id="mirrorToggle" />
+          <span>Modo espejo (escritura con pizarra y punzón)</span>
+        </label>
+        <button class="copy-btn" id="copyBtn">Copiar Braille Unicode</button>
+      </div>
+
+      <div class="mirror-note" id="mirrorNote">
+        <strong>Modo espejo activo:</strong> al escribir a mano con pizarra y punzón se perfora de derecha a izquierda, invirtiendo las columnas para que al dar vuelta el papel se lea de izquierda a derecha.
+      </div>
+
+      <div class="unicode-box" id="unicodeOutput"></div>
+      <div class="cells-grid" id="cellsGrid"></div>
+    </section>
+
+    <!-- PANEL 2: CAJETÍN INTERACTIVO -->
+    <section id="practice" class="panel">
+      <div class="practice-layout">
+        <div class="interactive-cell-box">
+          <div class="big-matrix" id="bigMatrix">
+            <!-- Orden visual: fila 1 (1,4), fila 2 (2,5), fila 3 (3,6) -->
+            <button class="big-dot" data-dot="1">1</button>
+            <button class="big-dot" data-dot="4">4</button>
+            <button class="big-dot" data-dot="2">2</button>
+            <button class="big-dot" data-dot="5">5</button>
+            <button class="big-dot" data-dot="3">3</button>
+            <button class="big-dot" data-dot="6">6</button>
+          </div>
+          <button class="clear-btn" id="clearDotsBtn">Limpiar puntos</button>
+        </div>
+
+        <div class="readout-card">
+          <div class="readout-desc">Combinación actual</div>
+          <div class="readout-char" id="readoutChar">⠀</div>
+          <div class="readout-desc" id="readoutMeaning">Tocá los puntos 1 al 6 para formar un carácter</div>
+        </div>
+      </div>
+
+      <div class="quiz-bar">
+        <div>
+          <div class="quiz-prompt" id="quizPrompt">Mini-desafío: formá la letra "A"</div>
+          <div class="quiz-feedback" id="quizFeedback"></div>
+        </div>
+        <button class="copy-btn" id="nextQuizBtn">Siguiente desafío</button>
+      </div>
+    </section>
+
+    <footer>
+      El Braille no es un idioma: es un código táctil. En turismo receptivo, la precisión en relieve y altura define la autonomía.
+    </footer>
+  </div>
+
+  <script>
+    // Mapeo de letras, tildes, ñ y signos en Braille español (puntos 1..6)
+    const CHAR_MAP = {
+      'a': [1], 'b': [1, 2], 'c': [1, 4], 'd': [1, 4, 5], 'e': [1, 5],
+      'f': [1, 2, 4], 'g': [1, 2, 4, 5], 'h': [1, 2, 5], 'i': [2, 4], 'j': [2, 4, 5],
+      'k': [1, 3], 'l': [1, 2, 3], 'm': [1, 3, 4], 'n': [1, 3, 4, 5], 'ñ': [1, 2, 4, 5, 6],
+      'o': [1, 3, 5], 'p': [1, 2, 3, 4], 'q': [1, 2, 3, 4, 5], 'r': [1, 2, 3, 5], 's': [2, 3, 4],
+      't': [2, 3, 4, 5], 'u': [1, 3, 6], 'v': [1, 2, 3, 6], 'w': [2, 4, 5, 6], 'x': [1, 3, 4, 6],
+      'y': [1, 3, 4, 5, 6], 'z': [1, 3, 5, 6],
+      'á': [1, 2, 3, 5, 6], 'é': [2, 3, 4, 6], 'í': [3, 4], 'ó': [3, 4, 6], 'ú': [2, 3, 4, 5, 6],
+      'ü': [1, 2, 5, 6],
+      '.': [3], ',': [2], ';': [2, 3], ':': [2, 5], '-': [3, 6],
+      '¡': [2, 3, 5], '!': [2, 3, 5], '¿': [2, 6], '?': [2, 6]
+    };
+
+    const DIGIT_MAP = {
+      '1': [1], '2': [1, 2], '3': [1, 4], '4': [1, 4, 5], '5': [1, 5],
+      '6': [1, 2, 4], '7': [1, 2, 4, 5], '8': [1, 2, 5], '9': [2, 4], '0': [2, 4, 5]
+    };
+
+    const PREFIX_UPPER = [4, 6];
+    const PREFIX_NUMBER = [3, 4, 5, 6];
+
+    function dotsToUnicode(dots) {
+      let mask = 0;
+      for (const d of dots) {
+        mask |= (1 << (d - 1));
+      }
+      return String.fromCharCode(0x2800 + mask);
+    }
+
+    function mirrorDots(dots) {
+      const swap = { 1: 4, 4: 1, 2: 5, 5: 2, 3: 6, 6: 3 };
+      return dots.map(d => swap[d]);
+    }
+
+    function tokenizeSpanishToBraille(text) {
+      const cells = [];
+      let inNumber = false;
+
+      for (const ch of text) {
+        if (ch === ' ') {
+          inNumber = false;
+          cells.push({ dots: [], label: 'espacio', isSpace: true });
+          continue;
+        }
+
+        if (DIGIT_MAP[ch]) {
+          if (!inNumber) {
+            cells.push({ dots: PREFIX_NUMBER, label: '# núm' });
+            inNumber = true;
+          }
+          cells.push({ dots: DIGIT_MAP[ch], label: ch });
+          continue;
+        }
+
+        inNumber = false;
+        const lower = ch.toLowerCase();
+        const isUpper = ch !== lower && CHAR_MAP[lower];
+
+        if (isUpper) {
+          cells.push({ dots: PREFIX_UPPER, label: 'MAY' });
+          cells.push({ dots: CHAR_MAP[lower], label: ch });
+        } else if (CHAR_MAP[lower]) {
+          cells.push({ dots: CHAR_MAP[lower], label: ch });
+        }
+      }
+      return cells;
+    }
+
+    // UI Traductor
+    const textInput = document.getElementById('textInput');
+    const mirrorToggle = document.getElementById('mirrorToggle');
+    const mirrorNote = document.getElementById('mirrorNote');
+    const unicodeOutput = document.getElementById('unicodeOutput');
+    const cellsGrid = document.getElementById('cellsGrid');
+    const copyBtn = document.getElementById('copyBtn');
+
+    function renderTranslator() {
+      const isMirror = mirrorToggle.checked;
+      mirrorNote.classList.toggle('visible', isMirror);
+
+      let cells = tokenizeSpanishToBraille(textInput.value);
+      if (isMirror) {
+        cells = [...cells].reverse().map(c => ({
+          ...c,
+          dots: mirrorDots(c.dots)
+        }));
+      }
+
+      unicodeOutput.textContent = cells.map(c => dotsToUnicode(c.dots)).join('') || '⠀';
+      cellsGrid.innerHTML = '';
+
+      // Orden visual en rejilla 2x3: [1, 4, 2, 5, 3, 6]
+      const visualOrder = [1, 4, 2, 5, 3, 6];
+
+      cells.forEach(cell => {
+        const card = document.createElement('div');
+        card.className = 'cell-card' + (cell.isSpace ? ' space' : '');
+
+        const matrix = document.createElement('div');
+        matrix.className = 'dots-matrix';
+
+        visualOrder.forEach(dotNum => {
+          const d = document.createElement('span');
+          d.className = 'dot' + (cell.dots.includes(dotNum) ? ' on' : '');
+          matrix.appendChild(d);
+        });
+
+        const lbl = document.createElement('div');
+        lbl.className = 'cell-label';
+        lbl.textContent = cell.label;
+
+        card.appendChild(matrix);
+        card.appendChild(lbl);
+        cellsGrid.appendChild(card);
+      });
+    }
+
+    textInput.addEventListener('input', renderTranslator);
+    mirrorToggle.addEventListener('change', renderTranslator);
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        textInput.value = btn.dataset.val;
+        renderTranslator();
+      });
+    });
+
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard.writeText(unicodeOutput.textContent).then(() => {
+        const orig = copyBtn.textContent;
+        copyBtn.textContent = '¡Copiado!';
+        setTimeout(() => copyBtn.textContent = orig, 1500);
+      });
+    });
+
+    // Tabs
+    document.querySelectorAll('.tab-btn').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    // Cajetín interactivo & Mini-desafío
+    const activeDots = new Set();
+    const readoutChar = document.getElementById('readoutChar');
+    const readoutMeaning = document.getElementById('readoutMeaning');
+    const quizPrompt = document.getElementById('quizPrompt');
+    const quizFeedback = document.getElementById('quizFeedback');
+
+    const REVERSE_LOOKUP = {};
+    Object.entries(CHAR_MAP).forEach(([k, v]) => {
+      REVERSE_LOOKUP[v.slice().sort().join(',')] = `Letra "${k.toUpperCase()}"`;
+    });
+    REVERSE_LOOKUP['4,6'] = 'Prefijo de MAYÚSCULA';
+    REVERSE_LOOKUP['3,4,5,6'] = 'Prefijo de NÚMERO (#)';
+
+    const CHALLENGES = [
+      { label: 'la letra "A" (punto 1)', dots: [1] },
+      { label: 'la letra "E" (puntos 1 y 5)', dots: [1, 5] },
+      { label: 'la letra "Ñ" (puntos 1, 2, 4, 5 y 6)', dots: [1, 2, 4, 5, 6] },
+      { label: 'el prefijo de MAYÚSCULA (puntos 4 y 6)', dots: [4, 6] },
+      { label: 'el prefijo de NÚMERO (puntos 3, 4, 5 y 6)', dots: [3, 4, 5, 6] },
+      { label: 'la vocal "Ó" con tilde (puntos 3, 4 y 6)', dots: [3, 4, 6] }
+    ];
+    let challengeIdx = 0;
+
+    function updateInteractiveCell() {
+      const sorted = Array.from(activeDots).sort((a, b) => a - b);
+      readoutChar.textContent = dotsToUnicode(sorted);
+
+      if (sorted.length === 0) {
+        readoutMeaning.textContent = 'Tocá los puntos 1 al 6 para formar un carácter';
+      } else {
+        const key = sorted.join(',');
+        readoutMeaning.textContent = REVERSE_LOOKUP[key] || `Combinación (${sorted.join('-')})`;
+      }
+
+      const target = CHALLENGES[challengeIdx].dots.slice().sort().join(',');
+      if (sorted.join(',') === target) {
+        quizFeedback.textContent = '¡Correcto! Combinación exacta.';
+        quizFeedback.className = 'quiz-feedback ok';
+      } else {
+        quizFeedback.textContent = '';
+        quizFeedback.className = 'quiz-feedback';
+      }
+    }
+
+    document.querySelectorAll('.big-dot').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const d = Number(btn.dataset.dot);
+        if (activeDots.has(d)) {
+          activeDots.delete(d);
+          btn.classList.remove('on');
+        } else {
+          activeDots.add(d);
+          btn.classList.add('on');
+        }
+        updateInteractiveCell();
+      });
+    });
+
+    function clearAllDots() {
+      activeDots.clear();
+      document.querySelectorAll('.big-dot').forEach(b => b.classList.remove('on'));
+      updateInteractiveCell();
+    }
+
+    document.getElementById('clearDotsBtn').addEventListener('click', clearAllDots);
+
+    document.getElementById('nextQuizBtn').addEventListener('click', () => {
+      challengeIdx = (challengeIdx + 1) % CHALLENGES.length;
+      quizPrompt.textContent = `Mini-desafío: formá ${CHALLENGES[challengeIdx].label}`;
+      clearAllDots();
+    });
+
+    // Inicializar
+    renderTranslator();
+    quizPrompt.textContent = `Mini-desafío: formá ${CHALLENGES[0].label}`;
+  </script>
+</body>
+</html>
